@@ -10,6 +10,7 @@
 /dist/
 
 # Environment variables (keep GAS_WEB_APP_URL out of git)
+.docx
 .env
 .env*.local
 !.env.example
