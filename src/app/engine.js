@@ -30,49 +30,32 @@ function normalizeRules(rules) {
   if (!rules) return [];
   return Array.isArray(rules) ? rules : [rules];
 }
+function matchesCondition(value, cond) {
+  if (!cond) return true;
+  const val = String(value ?? "").trim();
 
-function matchesCondition(rule, form = {}) {
-  if (!rule?.field) return false;
-  const raw = form[rule.field];
-  const actual =
-    typeof raw === "boolean"
-      ? raw
-        ? "yes"
-        : "no"
-      : String(raw ?? "")
-          .trim()
-          .toLowerCase();
+  const wantsNotEmpty = Boolean(cond.notEmpty ?? cond.notempty);
+  const wantsEmpty = Boolean(cond.isEmpty ?? cond.isempty);
 
-  if (rule.equals !== undefined) {
-    const expected = Array.isArray(rule.equals)
-      ? rule.equals.map((v) => String(v).trim().toLowerCase())
-      : [String(rule.equals).trim().toLowerCase()];
-    return expected.includes(actual);
-  }
-  if (rule.notEquals !== undefined) {
-    return actual !== String(rule.notEquals).trim().toLowerCase();
-  }
-  if (rule.notEmpty) {
-    return Boolean(actual);
-  }
-  return false;
+  if (wantsNotEmpty) return val.length > 0;
+  if (wantsEmpty) return val.length === 0;
+  if (Array.isArray(cond.in)) return cond.in.includes(val);
+  if (cond.matches) return new RegExp(cond.matches, "i").test(val);
+  if (cond.equals !== undefined) return val === String(cond.equals);
+  return true;
 }
 
-export function isFieldVisible(field, form = {}) {
-  const rules = normalizeRules(field.visibleWhen);
-  if (!rules.length) return true;
-  return rules.some((rule) => matchesCondition(rule, form));
+export function isFieldVisible(field, form) {
+  if (!field.visibleWhen) return true;
+  return matchesCondition(form[field.visibleWhen.field], field.visibleWhen);
 }
 
-export function isFieldRequired(field, form = {}) {
-  if (!isFieldVisible(field, form)) return false;
-  if (field.readOnly || field.autoFill) return false;
-  if (field.required) return true;
-  return normalizeRules(field.requiredWhen).some((rule) =>
-    matchesCondition(rule, form),
-  );
+export function isFieldRequired(field, form) {
+  if (field.requiredWhen) {
+    return matchesCondition(form[field.requiredWhen.field], field.requiredWhen);
+  }
+  return Boolean(field.required);
 }
-
 export function getAllowedRows(options, user, accessRules = []) {
   const rule = accessRules[0];
   const aliases = rule

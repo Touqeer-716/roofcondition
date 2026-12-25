@@ -14,7 +14,7 @@ import {
 
 // ===== EDIT ONLY THIS BLOCK PER PROJECT =====
 const CONFIG = {
-  title: "ROOF CONDITION UPDATE V2",
+  title: "DDO REVISION V2",
   sheetName: "records",
   fields: [
     {
@@ -25,49 +25,110 @@ const CONFIG = {
       unique: true,
     },
     {
-      key: "Taluka",
-      label: "Taluka",
+      key: "DDO_CODE",
+      label: "DDO Code",
       type: "text",
       required: true,
       autoFill: true,
     },
     {
-      key: "SchoolName",
-      label: "SchoolName",
+      key: "School_Name",
+      label: "School Name",
       type: "text",
       required: true,
       autoFill: true,
     },
     {
-      key: "Roof_Condition",
-      label: "Roof Condition",
-      type: "select",
+      key: "Employee_Number",
+      label: "Employee Number(P.ID)",
+      type: "text",
       required: true,
-      options: [
-        "Cracks",
-        "Water Leakage",
-        "Broken Rooftop Flooring",
-        "Structural Damage",
-        "Other",
+    },
+    {
+      key: "DDO_NAME",
+      label: "DDO Name",
+      type: "text",
+      required: true,
+      autoFill: true,
+    },
+    {
+      key: "Designation",
+      label: "Designation",
+      type: "text",
+      required: true,
+      autoFill: true,
+    },
+    {
+      key: "BPS",
+      label: "BPS",
+      type: "text",
+      required: true,
+    },
+    {
+      key: "CNIC",
+      label: "CNIC",
+      type: "text",
+      required: true,
+      autoFill: true,
+    },
+    {
+      key: "Date_of_Birth",
+      label: "Date of Birth",
+      type: "text",
+      required: true,
+      autoFill: true,
+    },
+    {
+      key: "Date_of_Retirement",
+      label: "Date of Retirement",
+      type: "date",
+      required: true,
+    },
+    {
+      key: "Remarks",
+      label: "Remarks",
+      type: "textarea",
+
+      visibleWhen: { field: "DDO_CODE", notEmpty: true },
+      requiredWhen: { field: "DDO_CODE", notEmpty: true },
+    },
+  ],
+  lookups: [
+    {
+      sourceKey: "SchoolSemisCode",
+      sourceAliases: ["schoolsemiscode", "semiscode", "semis_code", "semis"],
+      targets: [
+        {
+          key: "School_Name",
+          aliases: ["schoolname", "school_name", "School_Name", "school"],
+        },
+        {
+          key: "DDO_CODE",
+          aliases: ["ddo_code", "DDO_Code", "DDO", "ddo"],
+        },
       ],
     },
     {
-      key: "Justify_Other_Roof_Condition",
-      label: "Justify Other Roof Condition",
-      type: "textarea",
-      visibleWhen: { field: "Roof_Condition", equals: "Other" },
-      requiredWhen: { field: "Roof_Condition", equals: "Other" },
+      sourceKey: "Employee_Number",
+      sourceAliases: [
+        "employeenumber",
+        "employee_id",
+        "emp_id",
+        "employee_number",
+        "employeeid",
+      ],
+      targets: [
+        { key: "DDO_NAME", aliases: ["ddo_name", "DDO", "ddo"] },
+        {
+          key: "Designation",
+          aliases: ["designation", "job_title", "position"],
+        },
+        { key: "CNIC", aliases: ["CNIC", "cnic"] },
+        { key: "Date_of_Birth", aliases: ["date_of_birth", "dob"] },
+        { key: "Date_of_Retirement", aliases: ["date_of_retirement", "dor"] },
+      ],
     },
-    { key: "Remarks", label: "Remarks", type: "textarea", required: true },
   ],
-  lookup: {
-    sourceKey: "SchoolSemisCode",
-    sourceAliases: ["schoolsemiscode", "semiscode", "semis_code", "semis"],
-    targets: [
-      { key: "Taluka", aliases: ["taluka", "tehsil", "ddo"] },
-      { key: "SchoolName", aliases: ["schoolname", "school_name", "school"] },
-    ],
-  },
   accessRules: [
     {
       fieldKey: "SchoolSemisCode",
@@ -79,24 +140,25 @@ const CONFIG = {
 };
 // =============================================
 
-function FieldInput({ field, value, form, lookup, allowedRows, onChange }) {
+function FieldInput({ field, value, form, lookups, allowedRows, onChange }) {
   const req = isFieldRequired(field, form);
-  const isLookup = lookup?.sourceKey === field.key;
-  const lookupAliases = isLookup
-    ? [lookup.sourceKey, ...(lookup.sourceAliases || [])]
+  const matchedLookup = (lookups || []).find((l) => l.sourceKey === field.key);
+  const lookupAliases = matchedLookup
+    ? [matchedLookup.sourceKey, ...(matchedLookup.sourceAliases || [])]
     : [];
 
-  if (isLookup) {
+  if (matchedLookup) {
+    const listId = `lookup-options-${field.key}`;
     return (
       <>
         <input
-          list="lookup-options"
+          list={listId}
           type="text"
           value={value || ""}
           required={req}
           onChange={(e) => onChange(e.target.value)}
         />
-        <datalist id="lookup-options">
+        <datalist id={listId}>
           {allowedRows.map((r, i) => (
             <option key={i} value={pickRow(r, lookupAliases)} />
           ))}
@@ -319,14 +381,17 @@ export default function FormPage() {
                     field={field}
                     value={form[field.key]}
                     form={form}
-                    lookup={CONFIG.lookup}
+                    lookups={CONFIG.lookups}
                     allowedRows={allowedRows}
                     onChange={(val) =>
-                      setForm((prev) =>
-                        CONFIG.lookup?.sourceKey === field.key
-                          ? applyLookup(prev, val, state.options, CONFIG.lookup)
-                          : { ...prev, [field.key]: val },
-                      )
+                      setForm((prev) => {
+                        const matchedLookup = (CONFIG.lookups || []).find(
+                          (l) => l.sourceKey === field.key,
+                        );
+                        return matchedLookup
+                          ? applyLookup(prev, val, state.options, matchedLookup)
+                          : { ...prev, [field.key]: val };
+                      })
                     }
                   />
                 </label>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
-const TITLE = "ROOF CONDITION UPDATE V2";
+const TITLE = "DDO Revision Uploader";
 const SUBTITLE = "Use SSMS User";
 
 export default function LoginPage() {
