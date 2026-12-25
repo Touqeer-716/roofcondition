@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 const TITLE = "ROOF CONDITION UPDATE V2";
 const SUBTITLE = "Use SSMS User";
@@ -38,6 +39,15 @@ export default function LoginPage() {
 
   return (
     <main className="auth-shell">
+      <div className="relative h-64 w-full overflow-hidden">
+        <Image
+          src="/banner.png"
+          alt="Banner"
+          width={500}
+          height={200}
+          className="object-cover"
+        />
+      </div>
       <form className="card auth-card auth-form" onSubmit={onLogin}>
         <div>
           <h2>{TITLE}</h2>

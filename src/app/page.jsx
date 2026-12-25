@@ -1,5 +1,5 @@
 "use client";
-
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -249,6 +249,35 @@ export default function FormPage() {
 
   return (
     <main className="page-shell">
+      <div
+        style={{
+          position: "relative",
+          width: "100%",
+          height: "clamp(100px, 24vw, 220px)",
+          overflow: "hidden",
+          borderRadius: "10px",
+          marginBottom: "10px",
+          border: "1px solid #cbd5e1",
+          backgroundColor: "#ffffff",
+        }}
+      >
+        <Image
+          src="/banner.png"
+          alt={`${CONFIG.title} banner`}
+          width={1200}
+          height={260}
+          sizes="(max-width: 768px) 100vw, 780px"
+          preload
+          style={{
+            display: "block",
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "center",
+          }}
+        />
+      </div>
+
       <header className="topbar card">
         <div>
           <h2>{CONFIG.title}</h2>
