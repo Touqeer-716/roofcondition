@@ -303,6 +303,13 @@ export default function FormPage() {
                 </label>
               );
             })}
+          {status.text && (
+            <p
+              className={`msg ${status.type === "ok" ? "msg-ok" : "msg-warn"}`}
+            >
+              {status.text}
+            </p>
+          )}
 
           <div className="form-actions">
             <button
@@ -325,12 +332,6 @@ export default function FormPage() {
             </button>
           </div>
         </form>
-
-        {status.text && (
-          <p className={`msg ${status.type === "ok" ? "msg-ok" : "msg-warn"}`}>
-            {status.text}
-          </p>
-        )}
       </section>
     </main>
   );

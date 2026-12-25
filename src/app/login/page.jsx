@@ -64,12 +64,10 @@ export default function LoginPage() {
             required
           />
         </label>
-
+        {msg && <p className="msg msg-warn">{msg}</p>}
         <button type="submit" className="btn btn-primary" disabled={busy}>
           {busy ? "Signing in..." : "Login"}
         </button>
-
-        {msg && <p className="msg msg-warn">{msg}</p>}
       </form>
     </main>
   );
