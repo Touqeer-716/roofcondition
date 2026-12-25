@@ -1,0 +1,42 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js build & cache
+/.next/
+/out/
+/build/
+/dist/
+
+# Environment variables (keep GAS_WEB_APP_URL out of git)
+.env
+.env*.local
+!.env.example
+
+# Logs & debug output
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Vercel & local deployment metadata
+/.vercel
+
+# Testing / coverage
+/coverage
+
+# Generated Next.js type files (if ever present)
+/next-env.d.ts
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Optional local scripts / scratch data
+*.tmp
+*.bak
